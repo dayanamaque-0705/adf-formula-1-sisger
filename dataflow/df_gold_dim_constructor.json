@@ -27,6 +27,9 @@
 			"transformations": [
 				{
 					"name": "select1"
+				},
+				{
+					"name": "derivedColumn1"
 				}
 			],
 			"scriptLines": [
@@ -41,7 +44,7 @@
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     query: 'SELECT DISTINCT\\n    CAST(constructorId AS INT) AS constructor_id,\\n    CAST(constructorRef AS VARCHAR(60)) AS constructor_ref,\\n    CAST(name AS VARCHAR(100)) AS constructor_name,\\n    CAST(nationality AS VARCHAR(60)) AS nationality\\nFROM silver.constructors\\nWHERE constructorId IS NOT NULL',",
 				"     format: 'query') ~> source1",
-				"source1 select(mapColumn(",
+				"derivedColumn1 select(mapColumn(",
 				"          constructor_id,",
 				"          constructor_ref,",
 				"          constructor_name,",
@@ -49,6 +52,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
+				"source1 derive(nationality = iif(isNull(nationality) || trim(nationality) == '' || upper(trim(nationality)) == 'NULL' || trim(nationality) == '\\\\N', 'Unknown', nationality)) ~> derivedColumn1",
 				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",

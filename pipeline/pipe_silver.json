@@ -239,7 +239,7 @@
 					"scripts": [
 						{
 							"type": "NonQuery",
-							"text": "DELETE FROM silver.pit_stops;\nDELETE FROM silver.results;\nDELETE FROM silver.races;\nDELETE FROM silver.status;\nDELETE FROM silver.drivers;\nDELETE FROM silver.constructors;\nDELETE FROM silver.circuits;"
+							"text": "DELETE FROM gold.fact_race_results;\nDELETE FROM gold.fact_pit_stops;\nDELETE FROM gold.dim_race;\nDELETE FROM gold.dim_driver;\nDELETE FROM gold.dim_constructor;\nDELETE FROM gold.dim_circuit;\nDELETE FROM gold.dim_status;\nDELETE FROM gold.dim_date;\n\n-- 2. Limpiar SILVER en el orden que pusiste\nDELETE FROM silver.pit_stops;\nDELETE FROM silver.results;\nDELETE FROM silver.races;\nDELETE FROM silver.status;\nDELETE FROM silver.drivers;\nDELETE FROM silver.constructors;\nDELETE FROM silver.circuits;"
 						}
 					],
 					"scriptBlockExecutionTimeout": "02:00:00"
