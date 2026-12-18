@@ -1,0 +1,93 @@
+{
+	"name": "df_gold_dim_date",
+	"properties": {
+		"folder": {
+			"name": "gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "gold_dim_date",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as short,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT DISTINCT\\n    CAST(CONVERT(VARCHAR(8), CAST(race_date AS DATE), 112) AS INT) AS date_sk,\\n    CAST(race_date AS DATE) AS full_date,\\n    CAST(YEAR(CAST(race_date AS DATE)) AS SMALLINT) AS [year],\\n    CAST(CONCAT((YEAR(CAST(race_date AS DATE)) / 10) * 10, \\'s\\') AS VARCHAR(10)) AS decade,\\n    CAST(DATEPART(QUARTER, CAST(race_date AS DATE)) AS TINYINT) AS [quarter],\\n    CAST(MONTH(CAST(race_date AS DATE)) AS TINYINT) AS [month],\\n    CAST(DATENAME(MONTH, CAST(race_date AS DATE)) AS VARCHAR(15)) AS month_name,\\n    CAST(DATENAME(WEEKDAY, CAST(race_date AS DATE)) AS VARCHAR(15)) AS day_of_week\\nFROM silver.races\\nWHERE race_date IS NOT NULL',",
+				"     format: 'query') ~> source1",
+				"source1 select(mapColumn(",
+				"          date_sk,",
+				"          full_date,",
+				"          year,",
+				"          decade,",
+				"          quarter,",
+				"          month,",
+				"          month_name,",
+				"          day_of_week",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as integer,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          date_sk,",
+				"          full_date,",
+				"          year,",
+				"          decade,",
+				"          quarter,",
+				"          month,",
+				"          month_name,",
+				"          day_of_week",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
