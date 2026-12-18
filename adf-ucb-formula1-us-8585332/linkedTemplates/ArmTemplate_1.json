@@ -350,7 +350,8 @@
 				"schema": [
 					{
 						"name": "constructorId",
-						"type": "nvarchar"
+						"type": "int",
+						"precision": 10
 					},
 					{
 						"name": "constructorRef",
@@ -363,14 +364,10 @@
 					{
 						"name": "nationality",
 						"type": "nvarchar"
-					},
-					{
-						"name": "url",
-						"type": "nvarchar"
 					}
 				],
 				"typeProperties": {
-					"schema": "bronze",
+					"schema": "silver",
 					"table": "constructors"
 				}
 			},
@@ -1493,19 +1490,19 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_circuits')]",
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_circuit')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
 				"folder": {
-					"name": "silver"
+					"name": "gold"
 				},
 				"type": "MappingDataFlow",
 				"typeProperties": {
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "bronze_circuits",
+								"referenceName": "silver_circuits",
 								"type": "DatasetReference"
 							},
 							"name": "source1"
@@ -1514,7 +1511,7 @@
 					"sinks": [
 						{
 							"dataset": {
-								"referenceName": "silver_circuits",
+								"referenceName": "gold_dim_circuit",
 								"type": "DatasetReference"
 							},
 							"name": "sink1"
@@ -1522,59 +1519,49 @@
 					],
 					"transformations": [
 						{
-							"name": "derivedColumn1"
-						},
-						{
 							"name": "select1"
 						}
 					],
 					"scriptLines": [
 						"source(output(",
-						"          circuitId as string,",
-						"          circuitRef as string,",
-						"          name as string,",
+						"          circuit_id as integer,",
+						"          circuit_ref as string,",
+						"          circuit_name as string,",
 						"          location as string,",
 						"          country as string,",
-						"          lat as string,",
-						"          lng as string,",
-						"          alt as string,",
-						"          url as string",
+						"          latitude as decimal(9,6),",
+						"          longitude as decimal(9,6),",
+						"          altitude_m as integer",
 						"     ),",
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 derive(circuitId = toInteger(trim(circuitId)),",
-						"          circuitRef = lower(trim(circuitRef)),",
-						"          name = initCap(trim(name)),",
-						"          location = initCap(trim(location)),",
-						"          country = initCap(trim(country)),",
-						"          lat = iif(isNull(lat) || trim(lat) == '' || trim(lat) == '\\\\N' || upper(trim(lat)) == 'N/A', toDouble(null()), toDouble(trim(lat))),",
-						"          lng = iif(isNull(lng) || trim(lng) == '' || trim(lng) == '\\\\N' || upper(trim(lng)) == 'N/A', toDouble(null()), toDouble(trim(lng))),",
-						"          alt = iif(isNull(alt) || trim(alt) == '' || trim(alt) == '\\\\N' || upper(trim(alt)) == 'N/A' || upper(trim(alt)) == 'NULL', toInteger(null()), toInteger(trim(alt)))) ~> derivedColumn1",
-						"derivedColumn1 select(mapColumn(",
-						"          circuitId,",
-						"          circuitRef,",
-						"          name,",
+						"     query: 'SELECT DISTINCT\\n    CAST(circuitId AS INT) AS circuit_id,\\n    CAST(circuitRef AS VARCHAR(60)) AS circuit_ref,\\n    CAST(name AS VARCHAR(120)) AS circuit_name,\\n    CAST([location] AS VARCHAR(80)) AS [location],\\n    CAST(country AS VARCHAR(60)) AS country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\nFROM silver.circuits\\nWHERE circuitId IS NOT NULL',",
+						"     format: 'query') ~> source1",
+						"source1 select(mapColumn(",
+						"          circuit_id,",
+						"          circuit_ref,",
+						"          circuit_name,",
 						"          location,",
 						"          country,",
-						"          lat,",
-						"          lng,",
-						"          alt",
+						"          latitude,",
+						"          longitude,",
+						"          altitude_m",
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select1",
 						"select1 sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          circuitId as integer,",
-						"          circuitRef as string,",
-						"          name as string,",
+						"          circuit_sk as integer,",
+						"          circuit_id as integer,",
+						"          circuit_ref as string,",
+						"          circuit_name as string,",
 						"          location as string,",
 						"          country as string,",
-						"          lat as double,",
-						"          lng as double,",
-						"          alt as integer",
+						"          latitude as decimal(9,6),",
+						"          longitude as decimal(9,6),",
+						"          altitude_m as integer",
 						"     ),",
 						"     deletable:false,",
 						"     insertable:true,",
@@ -1585,14 +1572,14 @@
 						"     skipDuplicateMapOutputs: true,",
 						"     errorHandlingOption: 'stopOnFirstError',",
 						"     mapColumn(",
-						"          circuitId,",
-						"          circuitRef,",
-						"          name,",
+						"          circuit_id,",
+						"          circuit_ref,",
+						"          circuit_name,",
 						"          location,",
 						"          country,",
-						"          lat,",
-						"          lng,",
-						"          alt",
+						"          latitude,",
+						"          longitude,",
+						"          altitude_m",
 						"     )) ~> sink1"
 					]
 				}
