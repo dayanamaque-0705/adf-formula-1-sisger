@@ -270,7 +270,7 @@
 					"scripts": [
 						{
 							"type": "NonQuery",
-							"text": "-- 1. Hechos\nDELETE FROM gold.fact_pit_stops;\nDELETE FROM gold.fact_race_results;\n\n-- 2. Dimensiones\nDELETE FROM gold.dim_race;\nDELETE FROM gold.dim_date;\nDELETE FROM gold.dim_status;\nDELETE FROM gold.dim_driver;\nDELETE FROM gold.dim_constructor;\nDELETE FROM gold.dim_circuit;"
+							"text": "-- 1. Hechos\nDELETE FROM gold.fact_pit_stops;\nDELETE FROM gold.fact_race_results;\n\n-- 2. Dimensiones\nDELETE FROM gold.dim_race;\nDELETE FROM gold.dim_date;\nDELETE FROM gold.dim_status;\nDELETE FROM gold.dim_driver;\nDELETE FROM gold.dim_constructor;\nDELETE FROM gold.dim_circuit;\n\n-- 3. Deduplicar silver.pit_stops\n;WITH cte AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY raceId, driverId, stop\n               ORDER BY raceId, driverId, stop\n           ) AS rn\n    FROM silver.pit_stops\n)\nDELETE FROM cte WHERE rn > 1;"
 						}
 					],
 					"scriptBlockExecutionTimeout": "02:00:00"
